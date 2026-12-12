@@ -33,6 +33,19 @@ Candidates: 1 Bob Kiss, 2 Andy Montroll, 3 James Simpson, 4 Dan Smith, 5 Kurt Wr
 data/            input data (PrefLib .toc file)
 social_choice/   Python package
   models.py      Profile (grouped preference profile) and Result (winner set W(P))
+  loader.py      reads and validates a PrefLib .toc file
+tests/           unit tests (pytest)
+```
+
+## Setup
+
+Tested with Python 3.14.
+
+```bash
+python -m venv .venv
+# Windows: .venv\Scripts\activate    Linux/macOS: source .venv/bin/activate
+pip install -r requirements.txt
+python -m pytest
 ```
 
 ## Team
