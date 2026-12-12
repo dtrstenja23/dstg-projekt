@@ -31,6 +31,8 @@ Candidates: 1 Bob Kiss, 2 Andy Montroll, 3 James Simpson, 4 Dan Smith, 5 Kurt Wr
 
 ```
 data/            input data (PrefLib .toc file)
+social_choice/   Python package
+  models.py      Profile (grouped preference profile) and Result (winner set W(P))
 ```
 
 ## Team
