@@ -1,0 +1,40 @@
+# Social choice methods: 2009 Burlington mayoral election
+
+Comparison of social choice methods (Borda count, Condorcet method and plurality/majority
+voting) on real ranked-ballot data from the 2009 mayoral election in Burlington, Vermont.
+
+## Data
+
+| | |
+|---|---|
+| Source | [PrefLib dataset 00005 (Burlington Election Data)](https://preflib.github.io/PrefLib-Jekyll/dataset/00005) |
+| File | `data/00005-00000002.toc` |
+| Voters | 8,980 |
+| Candidates | 6 |
+| Distinct rankings | 384 |
+
+Data: PrefLib (Mattei & Walsh, 2013), dataset contributed by J. O'Neill.
+
+The `.toc` format (*Orders with Ties – Complete*) stores each distinct ranking once, prefixed
+by the number of voters who cast it. Candidates inside `{...}` are tied; candidates a voter
+did not rank were appended to the bottom of the ranking as one tied group.
+
+```
+840: 5,{1,2,3,4,6}     # 840 voters: Wright first, everyone else tied below
+120: 1,2,4,3,5,6       # 120 voters: a complete strict ranking
+```
+
+Candidates: 1 Bob Kiss, 2 Andy Montroll, 3 James Simpson, 4 Dan Smith, 5 Kurt Wright,
+6 Write-In (votes for write-in candidates).
+
+## Project layout
+
+```
+data/            input data (PrefLib .toc file)
+```
+
+## Team
+
+- David Trstenjak – implementation, data loading, methods, tests, visualisation
+- David Šimičević – Condorcet method, graph and order theory, tactical voting, Arrow's theorem
+- Jakov Marčan – mathematical model, Borda and majority methods, edge cases, interpretation
