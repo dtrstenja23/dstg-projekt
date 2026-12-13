@@ -36,6 +36,7 @@ social_choice/   Python package
   loader.py      reads and validates a PrefLib .toc file
   plurality.py   plurality (relative majority) with an absolute-majority check
 tests/           unit tests (pytest)
+app.py           Streamlit application
 ```
 
 ## Setup
@@ -47,6 +48,12 @@ python -m venv .venv
 # Windows: .venv\Scripts\activate    Linux/macOS: source .venv/bin/activate
 pip install -r requirements.txt
 python -m pytest
+```
+
+## Running the app
+
+```bash
+streamlit run app.py
 ```
 
 ## Team
