@@ -1,9 +1,15 @@
 import streamlit as st
 
+from social_choice.borda import borda
 from social_choice.loader import load_toc
 from social_choice.plurality import plurality
 
 DATA = "data/00005-00000002.toc"
+
+TIE_RULES = {
+    "Prosjek bodova pozicija": "average",
+    "Bodovi najlošije pozicije": "lowest",
+}
 
 def format_ranking(ranking, candidates):
     tiers = []
@@ -18,13 +24,22 @@ def format_ranking(ranking, candidates):
 def percent(part, total):
     return f"{100 * part / total:.1f} %".replace(".", ",")
 
-profile = load_toc(DATA)
+def score_chart(result, candidates, label):
+    st.bar_chart(
+        {
+            "Kandidat": [candidates[c] for c in result.scores],
+            label: list(result.scores.values()),
+        },
+        x="Kandidat",
+        y=label,
+        horizontal=True,
+        sort="-" + label,
+    )
 
-st.title("Metode društvenog izbora: gradonačelnički izbori u Burlingtonu 2009.")
+def sorted_scores(result):
+    return sorted(result.scores.items(), key=lambda item: item[1], reverse=True)
 
-data_tab, plurality_tab = st.tabs(["Podaci", "Većinska metoda"])
-
-with data_tab:
+def show_data(profile):
     col1, col2, col3 = st.columns(3)
     col1.metric("Birači", profile.n)
     col2.metric("Kandidati", profile.m)
@@ -47,21 +62,11 @@ with data_tab:
         hide_index=True,
     )
 
-with plurality_tab:
+def show_plurality(profile):
     result = plurality(profile)
     total = result.details["total"]
 
-    st.bar_chart(
-        {
-            "Kandidat": [profile.candidates[c] for c in result.scores],
-            "Glasovi": list(result.scores.values()),
-        },
-        x="Kandidat",
-        y="Glasovi",
-        horizontal=True,
-        sort="-Glasovi",
-    )
-
+    score_chart(result, profile.candidates, "Glasovi")
     st.dataframe(
         [
             {
@@ -69,7 +74,7 @@ with plurality_tab:
                 "Prve preferencije": votes,
                 "Udio": percent(votes, total),
             }
-            for c, votes in sorted(result.scores.items(), key=lambda item: item[1], reverse=True)
+            for c, votes in sorted_scores(result)
         ],
         hide_index=True,
     )
@@ -92,3 +97,57 @@ with plurality_tab:
         f"Listića bez jedinstvenog prvog izbora: {no_first_choice}. "
         "Ne daju glas nijednom kandidatu, ali se ubrajaju u ukupan broj glasova."
     )
+
+def show_borda(profile, tie_rule):
+    result = borda(profile, tie_rule)
+
+    st.caption(
+        f"Prvo mjesto nosi {profile.m - 1} bodova, svako sljedeće jedan bod manje, "
+        "a posljednje 0 bodova."
+    )
+    if tie_rule == "average":
+        st.caption(
+            "Jednako rangirani kandidati dobivaju prosjek bodova pozicija koje dijele "
+            "(npr. tri kandidata na posljednja tri mjesta dobivaju po (2 + 1 + 0) / 3 = 1 bod)."
+        )
+    else:
+        st.caption(
+            "Jednako rangirani kandidati dobivaju bodove najlošije pozicije koju dijele "
+            "(npr. tri kandidata na posljednja tri mjesta dobivaju po 0 bodova)."
+        )
+
+    score_chart(result, profile.candidates, "Bodovi")
+    st.dataframe(
+        [
+            {
+                "Kandidat": profile.candidates[c],
+                "Bodovi": f"{points:.1f}".replace(".", ","),
+                "Prosjek po biraču": f"{points / profile.n:.2f}".replace(".", ","),
+            }
+            for c, points in sorted_scores(result)
+        ],
+        hide_index=True,
+    )
+
+    winners = ", ".join(profile.candidates[c] for c in result.winners)
+    if len(result.winners) == 1:
+        st.write(f"Pobjednik Bordinom metodom: **{winners}**")
+    else:
+        st.write(f"Izjednačeni po broju bodova: **{winners}**")
+
+profile = load_toc(DATA)
+
+st.sidebar.header("Postavke")
+tie_rule_label = st.sidebar.radio("Borda: jednako rangirani kandidati", list(TIE_RULES))
+tie_rule = TIE_RULES[tie_rule_label]
+
+st.title("Metode društvenog izbora: gradonačelnički izbori u Burlingtonu 2009.")
+
+data_tab, plurality_tab, borda_tab = st.tabs(["Podaci", "Većinska metoda", "Bordina metoda"])
+
+with data_tab:
+    show_data(profile)
+with plurality_tab:
+    show_plurality(profile)
+with borda_tab:
+    show_borda(profile, tie_rule)

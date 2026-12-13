@@ -35,6 +35,7 @@ social_choice/   Python package
   models.py      Profile (grouped preference profile) and Result (winner set W(P))
   loader.py      reads and validates a PrefLib .toc file
   plurality.py   plurality (relative majority) with an absolute-majority check
+  borda.py       Borda count with two rules for tied candidates
 tests/           unit tests (pytest)
 app.py           Streamlit application
 ```
