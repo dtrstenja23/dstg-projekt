@@ -34,6 +34,7 @@ data/            input data (PrefLib .toc file)
 social_choice/   Python package
   models.py      Profile (grouped preference profile) and Result (winner set W(P))
   loader.py      reads and validates a PrefLib .toc file
+  plurality.py   plurality (relative majority) with an absolute-majority check
 tests/           unit tests (pytest)
 ```
 
