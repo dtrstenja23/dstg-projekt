@@ -12,7 +12,7 @@ def plurality(profile: Profile) -> Result:
             votes[first_tier[0]] += count
 
     most = max(votes.values())
-    leaders = frozenset(c for c in votes if votes[c] == most)
+    leaders = {c for c in votes if votes[c] == most}
     absolute_majority = len(leaders) == 1 and most > total / 2
 
     return Result(

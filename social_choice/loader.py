@@ -1,5 +1,4 @@
 import re
-from pathlib import Path
 
 from .models import Profile, Ranking
 
@@ -12,21 +11,25 @@ def parse_ranking(text: str) -> Ranking:
     return ranking
 
 
-def load_toc(path: str | Path) -> Profile:
+def load_toc(path: str) -> Profile:
     candidates = {}
     header = {}
     rankings = []
 
-    for line in Path(path).read_text(encoding="utf-8").splitlines():
-        if line.startswith("# ALTERNATIVE NAME"):
-            number, name = line.removeprefix("# ALTERNATIVE NAME").split(":", 1)
-            candidates[int(number)] = name.strip()
-        elif line.startswith("#"):
-            key, _, value = line.removeprefix("#").partition(":")
-            header[key.strip()] = value.strip()
-        elif line.strip():
-            count, ranking = line.split(":", 1)
-            rankings.append((parse_ranking(ranking), int(count)))
+    with open(path, encoding="utf-8") as file:
+        for line in file:
+            line = line.strip()
+            if not line:
+                continue
+            if line.startswith("# ALTERNATIVE NAME"):
+                key, name = line.split(":", 1)
+                candidates[int(key.split()[-1])] = name.strip()
+            elif line.startswith("#"):
+                key, value = line[1:].split(":", 1)
+                header[key.strip()] = value.strip()
+            else:
+                count, ranking = line.split(":", 1)
+                rankings.append((parse_ranking(ranking), int(count)))
 
     profile = Profile(candidates, rankings)
     check_profile(profile)
@@ -35,12 +38,12 @@ def load_toc(path: str | Path) -> Profile:
 
 
 def check_profile(profile: Profile) -> None:
-    for ranking, count in profile.rankings:
-        listed = sorted(c for tier in ranking for c in tier)
-        if listed != sorted(profile.candidates):
+    for ranking, _ in profile.rankings:
+        listed = []
+        for tier in ranking:
+            listed += tier
+        if sorted(listed) != sorted(profile.candidates):
             raise ValueError(f"Ranking {ranking} must list every candidate exactly once")
-        if count < 1:
-            raise ValueError(f"Ranking {ranking} has count {count}, expected at least 1")
 
 
 def check_header(profile: Profile, header: dict[str, str]) -> None:

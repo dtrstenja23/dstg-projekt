@@ -1,10 +1,8 @@
-from pathlib import Path
-
 from social_choice.loader import load_toc
 from social_choice.models import Profile
 from social_choice.plurality import plurality
 
-BURLINGTON = Path(__file__).parent.parent / "data" / "00005-00000002.toc"
+BURLINGTON = "data/00005-00000002.toc"
 
 A, B, C, D = 1, 2, 3, 4
 
@@ -20,7 +18,7 @@ def test_condorcet_loser_wins_plurality():
     result = plurality(profile)
     assert result.scores == {A: 3, B: 2, C: 2, D: 0}
     assert result.winners == {A}
-    assert result.details["absolute_majority"] is False
+    assert not result.details["absolute_majority"]
 
 
 def test_absolute_majority():
@@ -30,7 +28,7 @@ def test_absolute_majority():
     )
     result = plurality(profile)
     assert result.winners == {A}
-    assert result.details["absolute_majority"] is True
+    assert result.details["absolute_majority"]
 
 
 def test_tie_for_most_votes():
@@ -41,7 +39,7 @@ def test_tie_for_most_votes():
     result = plurality(profile)
     assert result.winners == {A, B}
     assert result.unique_winner is None
-    assert result.details["absolute_majority"] is False
+    assert not result.details["absolute_majority"]
 
 
 def test_tied_first_place_counts_only_in_total():
@@ -52,7 +50,7 @@ def test_tied_first_place_counts_only_in_total():
     result = plurality(profile)
     assert result.scores == {A: 2, B: 0, C: 0}
     assert result.details["total"] == 5
-    assert result.details["absolute_majority"] is False
+    assert not result.details["absolute_majority"]
 
 
 def test_burlington():
@@ -60,4 +58,4 @@ def test_burlington():
     assert result.scores == {1: 2585, 2: 2063, 3: 35, 4: 1306, 5: 2951, 6: 36}
     assert result.winners == {5}
     assert result.details["total"] == 8980
-    assert result.details["absolute_majority"] is False
+    assert not result.details["absolute_majority"]

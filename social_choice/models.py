@@ -1,13 +1,11 @@
-from dataclasses import dataclass, field
-
-Candidate = int
+from dataclasses import dataclass
 
 # [[1], [2], [3, 4]] means 1 > 2 > 3 = 4
-Ranking = list[list[Candidate]]
+Ranking = list[list[int]]
 
 @dataclass(frozen=True)
 class Profile:
-    candidates: dict[Candidate, str]
+    candidates: dict[int, str]
     rankings: list[tuple[Ranking, int]]
 
     @property
@@ -22,20 +20,17 @@ class Profile:
     def k(self) -> int:
         return len(self.rankings)
 
-    def name(self, c: Candidate) -> str:
-        return self.candidates[c]
-
 
 @dataclass
 class Result:
     method: str
     # W(P): empty = no winner, several = tie
-    winners: frozenset[Candidate]
-    scores: dict[Candidate, float] = field(default_factory=dict)
-    details: dict = field(default_factory=dict)
+    winners: set[int]
+    scores: dict[int, float]
+    details: dict
 
     @property
-    def unique_winner(self) -> Candidate | None:
+    def unique_winner(self) -> int | None:
         if len(self.winners) == 1:
             return list(self.winners)[0]
         return None
