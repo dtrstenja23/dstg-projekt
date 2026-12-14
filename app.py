@@ -1,6 +1,7 @@
 import streamlit as st
 
 from social_choice.borda import borda
+from social_choice.condorcet import condorcet
 from social_choice.loader import load_toc
 from social_choice.plurality import plurality
 
@@ -135,6 +136,38 @@ def show_borda(profile, tie_rule):
     else:
         st.write(f"Izjednačeni po broju bodova: **{winners}**")
 
+def show_condorcet(profile):
+    result = condorcet(profile)
+    matrix = result.details["matrix"]
+    names = profile.candidates
+
+    st.caption(
+        "Broj u retku a i stupcu b je broj birača koji preferiraju kandidata a "
+        "ispred kandidata b. Kandidat a pobjeđuje b u paru ako je taj broj veći od "
+        "broja u retku b i stupcu a."
+    )
+    rows = []
+    for a in matrix:
+        row = {"Kandidat": names[a]}
+        for b in matrix:
+            row[names[b]] = matrix[a][b]
+        row["Pobjede u parovima"] = result.scores[a]
+        rows.append(row)
+    st.dataframe(rows, hide_index=True)
+
+    if result.winners:
+        winner = result.unique_winner
+        st.write(f"Condorcetov pobjednik: **{names[winner]}**")
+        st.caption(
+            f"Kandidat {names[winner]} pobjeđuje svakog od ostalih {profile.m - 1} "
+            "kandidata u međusobnoj usporedbi."
+        )
+    else:
+        st.warning(
+            "Condorcetov pobjednik ne postoji: nijedan kandidat ne pobjeđuje sve "
+            "ostale u međusobnim usporedbama."
+        )
+
 profile = load_toc(DATA)
 
 st.sidebar.header("Postavke")
@@ -143,7 +176,9 @@ tie_rule = TIE_RULES[tie_rule_label]
 
 st.title("Metode društvenog izbora: gradonačelnički izbori u Burlingtonu 2009.")
 
-data_tab, plurality_tab, borda_tab = st.tabs(["Podaci", "Većinska metoda", "Bordina metoda"])
+data_tab, plurality_tab, borda_tab, condorcet_tab = st.tabs(
+    ["Podaci", "Većinska metoda", "Bordina metoda", "Condorcetova metoda"]
+)
 
 with data_tab:
     show_data(profile)
@@ -151,3 +186,5 @@ with plurality_tab:
     show_plurality(profile)
 with borda_tab:
     show_borda(profile, tie_rule)
+with condorcet_tab:
+    show_condorcet(profile)

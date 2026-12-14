@@ -36,6 +36,7 @@ social_choice/   Python package
   loader.py      reads and validates a PrefLib .toc file
   plurality.py   plurality (relative majority) with an absolute-majority check
   borda.py       Borda count with two rules for tied candidates
+  condorcet.py   pairwise comparison matrix and Condorcet winner
 tests/           unit tests (pytest)
 app.py           Streamlit application
 ```
