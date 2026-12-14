@@ -1,8 +1,9 @@
 import streamlit as st
 
 from social_choice.borda import borda
-from social_choice.condorcet import condorcet
+from social_choice.condorcet import condorcet, pairwise_matrix
 from social_choice.loader import load_toc
+from social_choice.majority_graph import collective_ranking, majority_graph, triangles
 from social_choice.plurality import plurality
 
 DATA = "data/00005-00000002.toc"
@@ -168,6 +169,60 @@ def show_condorcet(profile):
             "ostale u međusobnim usporedbama."
         )
 
+def show_majority_graph(profile):
+    names = profile.candidates
+    candidates = list(names)
+    edges = majority_graph(pairwise_matrix(profile))
+
+    st.caption(
+        "Vrhovi su kandidati, a brid a → b postoji ako a pobjeđuje b u međusobnoj "
+        "usporedbi. Broj na bridu je razlika d(a, b), tj. za koliko je više birača "
+        "preferiralo a ispred b nego obrnuto."
+    )
+    dot = ["digraph {"]
+    for c in candidates:
+        dot.append(f'  {c} [label="{names[c]}"]')
+    for (a, b), d in edges.items():
+        dot.append(f'  {a} -> {b} [label="{d}"]')
+    dot.append("}")
+    st.graphviz_chart("\n".join(dot))
+
+    st.dataframe(
+        [
+            {
+                "Kandidat": names[c],
+                "Izlazni stupanj (pobjede)": sum(1 for a, b in edges if a == c),
+                "Ulazni stupanj (porazi)": sum(1 for a, b in edges if b == c),
+            }
+            for c in candidates
+        ],
+        hide_index=True,
+    )
+
+    pairs = profile.m * (profile.m - 1) // 2
+    if len(edges) == pairs:
+        st.write(f"Graf je turnir: svaki par kandidata spojen je bridom ({pairs} bridova).")
+    else:
+        st.write(
+            f"Graf nije turnir: ima {len(edges)} od {pairs} mogućih bridova, "
+            "jer izjednačeni parovi nisu spojeni."
+        )
+
+    cycles = triangles(candidates, edges)
+    if cycles:
+        texts = []
+        for a, b, c in cycles:
+            texts.append(f"{names[a]} → {names[b]} → {names[c]} → {names[a]}")
+        st.warning("Usmjereni trokuti (Condorcetov paradoks): " + "; ".join(texts))
+    else:
+        st.write("Graf nema usmjerenih trokuta.")
+
+    ranking = collective_ranking(candidates, edges)
+    if ranking is None:
+        st.warning("Kolektivni poredak ne postoji jer graf sadrži ciklus.")
+    else:
+        st.write(f"Kolektivni poredak (topološko sortiranje): **{format_ranking(ranking, names)}**")
+
 profile = load_toc(DATA)
 
 st.sidebar.header("Postavke")
@@ -176,8 +231,8 @@ tie_rule = TIE_RULES[tie_rule_label]
 
 st.title("Metode društvenog izbora: gradonačelnički izbori u Burlingtonu 2009.")
 
-data_tab, plurality_tab, borda_tab, condorcet_tab = st.tabs(
-    ["Podaci", "Većinska metoda", "Bordina metoda", "Condorcetova metoda"]
+data_tab, plurality_tab, borda_tab, condorcet_tab, graph_tab = st.tabs(
+    ["Podaci", "Većinska metoda", "Bordina metoda", "Condorcetova metoda", "Većinski graf"]
 )
 
 with data_tab:
@@ -188,3 +243,5 @@ with borda_tab:
     show_borda(profile, tie_rule)
 with condorcet_tab:
     show_condorcet(profile)
+with graph_tab:
+    show_majority_graph(profile)

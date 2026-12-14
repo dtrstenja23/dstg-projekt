@@ -37,6 +37,7 @@ social_choice/   Python package
   plurality.py   plurality (relative majority) with an absolute-majority check
   borda.py       Borda count with two rules for tied candidates
   condorcet.py   pairwise comparison matrix and Condorcet winner
+  majority_graph.py  majority graph, directed triangles and collective ranking
 tests/           unit tests (pytest)
 app.py           Streamlit application
 ```
