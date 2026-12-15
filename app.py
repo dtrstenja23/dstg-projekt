@@ -4,6 +4,7 @@ from social_choice.borda import borda
 from social_choice.condorcet import condorcet, pairwise_matrix
 from social_choice.loader import load_toc
 from social_choice.majority_graph import collective_ranking, majority_graph, triangles
+from social_choice.models import remove_candidates
 from social_choice.plurality import plurality
 
 DATA = "data/00005-00000002.toc"
@@ -40,6 +41,11 @@ def score_chart(result, candidates, label):
 
 def sorted_scores(result):
     return sorted(result.scores.items(), key=lambda item: item[1], reverse=True)
+
+def winner_text(result, names):
+    if not result.winners:
+        return "nema pobjednika"
+    return ", ".join(names[c] for c in result.winners)
 
 def show_data(profile):
     col1, col2, col3 = st.columns(3)
@@ -81,7 +87,7 @@ def show_plurality(profile):
         hide_index=True,
     )
 
-    leaders = ", ".join(profile.candidates[c] for c in result.winners)
+    leaders = winner_text(result, profile.candidates)
     if len(result.winners) == 1:
         st.write(f"Pobjednik relativnom većinom: **{leaders}**")
     else:
@@ -131,7 +137,7 @@ def show_borda(profile, tie_rule):
         hide_index=True,
     )
 
-    winners = ", ".join(profile.candidates[c] for c in result.winners)
+    winners = winner_text(result, profile.candidates)
     if len(result.winners) == 1:
         st.write(f"Pobjednik Bordinom metodom: **{winners}**")
     else:
@@ -223,16 +229,70 @@ def show_majority_graph(profile):
     else:
         st.write(f"Kolektivni poredak (topološko sortiranje): **{format_ranking(ranking, names)}**")
 
-profile = load_toc(DATA)
+def show_comparison(profile):
+    names = profile.candidates
+    results = {
+        "Većinska metoda": plurality(profile),
+        "Bordina metoda (prosjek)": borda(profile, "average"),
+        "Bordina metoda (najlošija pozicija)": borda(profile, "lowest"),
+        "Condorcetova metoda": condorcet(profile),
+    }
+
+    st.subheader("Pobjednici")
+    rows = []
+    for method, result in results.items():
+        text = winner_text(result, names)
+        if result.method == "plurality" and not result.details["absolute_majority"]:
+            text += " (bez apsolutne većine)"
+        rows.append({"Metoda": method, "Pobjednik": text})
+    st.dataframe(rows, hide_index=True)
+
+    st.subheader("Rezultati po kandidatima")
+    st.caption(
+        "Većinska metoda: broj prvih preferencija. Bordina metoda: bodovi. "
+        "Condorcetova metoda: broj pobjeda u parovima."
+    )
+    rows = []
+    for c in names:
+        row = {"Kandidat": names[c]}
+        for method, result in results.items():
+            row[method] = result.scores[c]
+        rows.append(row)
+    st.dataframe(rows, hide_index=True)
+
+full_profile = load_toc(DATA)
 
 st.sidebar.header("Postavke")
+removed = st.sidebar.multiselect(
+    "Isključi kandidate",
+    list(full_profile.candidates),
+    format_func=lambda c: full_profile.candidates[c],
+)
 tie_rule_label = st.sidebar.radio("Borda: jednako rangirani kandidati", list(TIE_RULES))
 tie_rule = TIE_RULES[tie_rule_label]
 
 st.title("Metode društvenog izbora: gradonačelnički izbori u Burlingtonu 2009.")
 
-data_tab, plurality_tab, borda_tab, condorcet_tab, graph_tab = st.tabs(
-    ["Podaci", "Većinska metoda", "Bordina metoda", "Condorcetova metoda", "Većinski graf"]
+if full_profile.m - len(removed) < 2:
+    st.error("Moraju ostati barem dva kandidata.")
+    st.stop()
+if removed:
+    st.info(
+        "Isključeni kandidati: "
+        + ", ".join(full_profile.candidates[c] for c in removed)
+        + ". Uklonjeni su sa svih listića, pa se kandidati ispod njih pomiču prema gore."
+    )
+profile = remove_candidates(full_profile, set(removed))
+
+data_tab, plurality_tab, borda_tab, condorcet_tab, graph_tab, comparison_tab = st.tabs(
+    [
+        "Podaci",
+        "Većinska metoda",
+        "Bordina metoda",
+        "Condorcetova metoda",
+        "Većinski graf",
+        "Usporedba",
+    ]
 )
 
 with data_tab:
@@ -245,3 +305,5 @@ with condorcet_tab:
     show_condorcet(profile)
 with graph_tab:
     show_majority_graph(profile)
+with comparison_tab:
+    show_comparison(profile)

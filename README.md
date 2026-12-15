@@ -32,7 +32,8 @@ Candidates: 1 Bob Kiss, 2 Andy Montroll, 3 James Simpson, 4 Dan Smith, 5 Kurt Wr
 ```
 data/            input data (PrefLib .toc file)
 social_choice/   Python package
-  models.py      Profile (grouped preference profile) and Result (winner set W(P))
+  models.py      Profile (grouped preference profile), Result (winner set W(P))
+                 and removing candidates from a profile
   loader.py      reads and validates a PrefLib .toc file
   plurality.py   plurality (relative majority) with an absolute-majority check
   borda.py       Borda count with two rules for tied candidates

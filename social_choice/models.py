@@ -34,3 +34,18 @@ class Result:
         if len(self.winners) == 1:
             return list(self.winners)[0]
         return None
+
+
+def remove_candidates(profile: Profile, removed: set[int]) -> Profile:
+    candidates = {c: name for c, name in profile.candidates.items() if c not in removed}
+    counts = {}
+    for ranking, count in profile.rankings:
+        reduced = []
+        for tier in ranking:
+            kept = [c for c in tier if c not in removed]
+            if kept:
+                reduced.append(tuple(kept))
+        key = tuple(reduced)
+        counts[key] = counts.get(key, 0) + count
+    rankings = [([list(tier) for tier in key], count) for key, count in counts.items()]
+    return Profile(candidates, rankings)
