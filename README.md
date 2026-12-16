@@ -27,10 +27,14 @@ did not rank were appended to the bottom of the ranking as one tied group.
 Candidates: 1 Bob Kiss, 2 Andy Montroll, 3 James Simpson, 4 Dan Smith, 5 Kurt Wright,
 6 Write-In (votes for write-in candidates).
 
+Two small examples from the project wiki are stored in the same format:
+`data/example-7-voters.toc` (4 candidates, 7 voters) and `data/condorcet-paradox.toc`
+(3 candidates, 5 voters, no Condorcet winner).
+
 ## Project layout
 
 ```
-data/            input data (PrefLib .toc file)
+data/            input data (PrefLib .toc file and two wiki examples)
 social_choice/   Python package
   models.py      Profile (grouped preference profile), Result (winner set W(P))
                  and removing candidates from a profile

@@ -30,6 +30,14 @@ def test_burlington_names_and_first_ranking():
     assert profile.rankings[0] == ([[5], [1, 2, 3, 4, 6]], 840)
 
 
+def test_wiki_examples_load():
+    seven = load_toc("data/example-7-voters.toc")
+    assert (seven.m, seven.n, seven.k) == (4, 7, 3)
+    paradox = load_toc("data/condorcet-paradox.toc")
+    assert (paradox.m, paradox.n, paradox.k) == (3, 5, 3)
+    assert paradox.rankings[0] == ([[1], [2], [3]], 2)
+
+
 def test_missing_candidate_is_rejected():
     profile = Profile({1: "A", 2: "B"}, [([[1]], 3)])
     with pytest.raises(ValueError):

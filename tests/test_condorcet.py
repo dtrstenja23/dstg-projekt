@@ -45,6 +45,14 @@ def test_paradox_has_no_winner():
     assert result.winners == set()
     assert result.unique_winner is None
 
+def test_wiki_paradox_with_five_voters():
+    result = condorcet(load_toc("data/condorcet-paradox.toc"))
+    matrix = result.details["matrix"]
+    assert matrix[A][B] == 3 and matrix[B][A] == 2
+    assert matrix[B][C] == 4 and matrix[C][B] == 1
+    assert matrix[C][A] == 3 and matrix[A][C] == 2
+    assert result.winners == set()
+
 def test_equal_pair_blocks_winner():
     profile = Profile({A: "A", B: "B"}, [([[A], [B]], 2), ([[B], [A]], 2)])
     assert condorcet(profile).winners == set()

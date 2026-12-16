@@ -7,7 +7,11 @@ from social_choice.majority_graph import collective_ranking, majority_graph, tri
 from social_choice.models import remove_candidates
 from social_choice.plurality import plurality
 
-DATA = "data/00005-00000002.toc"
+DATASETS = {
+    "Gradonačelnički izbori u Burlingtonu 2009.": "data/00005-00000002.toc",
+    "Primjer sa 7 birača": "data/example-7-voters.toc",
+    "Condorcetov paradoks (5 birača)": "data/condorcet-paradox.toc",
+}
 
 TIE_RULES = {
     "Prosjek bodova pozicija": "average",
@@ -207,10 +211,10 @@ def show_majority_graph(profile):
 
     pairs = profile.m * (profile.m - 1) // 2
     if len(edges) == pairs:
-        st.write(f"Graf je turnir: svaki par kandidata spojen je bridom ({pairs} bridova).")
+        st.write(f"Graf je turnir: svaki par kandidata spojen je bridom (broj bridova: {pairs}).")
     else:
         st.write(
-            f"Graf nije turnir: ima {len(edges)} od {pairs} mogućih bridova, "
+            f"Graf nije turnir (broj bridova: {len(edges)} od mogućih {pairs}) "
             "jer izjednačeni parovi nisu spojeni."
         )
 
@@ -260,9 +264,9 @@ def show_comparison(profile):
         rows.append(row)
     st.dataframe(rows, hide_index=True)
 
-full_profile = load_toc(DATA)
-
 st.sidebar.header("Postavke")
+dataset = st.sidebar.selectbox("Skup podataka", list(DATASETS))
+full_profile = load_toc(DATASETS[dataset])
 removed = st.sidebar.multiselect(
     "Isključi kandidate",
     list(full_profile.candidates),
@@ -271,7 +275,8 @@ removed = st.sidebar.multiselect(
 tie_rule_label = st.sidebar.radio("Borda: jednako rangirani kandidati", list(TIE_RULES))
 tie_rule = TIE_RULES[tie_rule_label]
 
-st.title("Metode društvenog izbora: gradonačelnički izbori u Burlingtonu 2009.")
+st.title("Metode društvenog izbora")
+st.write(f"Skup podataka: **{dataset}**")
 
 if full_profile.m - len(removed) < 2:
     st.error("Moraju ostati barem dva kandidata.")
